@@ -63,3 +63,11 @@ if (('test' === ($_SERVER['APP_ENV'] ?? getenv('APP_ENV') ?? '')) && '' === trim
     $_SERVER['TMP_CLEANUP_KEY'] = 'test-cleanup-key';
     putenv('TMP_CLEANUP_KEY=test-cleanup-key');
 }
+
+// Non-fatal preferences sync to ensure DB has registry keys in test envs
+try {
+    // Silence output; this is best-effort for tests relying on EA/DB listings
+    @shell_exec('php ' . escapeshellarg(dirname(__DIR__).'/bin/console') . ' app:prefs:sync 2>/dev/null');
+} catch (\Throwable $e) {
+    // ignore
+}

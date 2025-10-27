@@ -208,6 +208,9 @@ services:
         arguments:
             - '@.inner'
 
+    App\Config\SystemPrefRegistry: ~
+
+
 twig:
     globals:
         online_mode: '%app.online_mode%'

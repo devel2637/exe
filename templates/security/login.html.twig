@@ -4,7 +4,7 @@
 {% trans_default_domain 'messages' %}
 
 {# Set default image using asset() to generate absolute URL #}
-{% set logo = asset('images/logo.svg') %}
+{% set logo = sys_pref('theme.login_image_path') ?: asset('images/logo.svg') %}
 
 {% block stylesheets %}
     <link class="exe" rel="stylesheet" href="{{ asset('libs/bootstrap/bootstrap.min.css') }}">
