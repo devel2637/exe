@@ -1284,8 +1284,12 @@ class OdeService implements OdeServiceInterface
      * @param User $user
      * @param bool $forceCloseOdeUserPreviousSession
      */
-    private function checkSessionCurrentUser($user, $forceCloseOdeUserPreviousSession)
+    private function checkSessionCurrentUser($user, $forceCloseOdeUserPreviousSession, bool $allowParallelSessions = false)
     {
+        if ($allowParallelSessions) {
+            return;
+        }
+
         $currentOdeUsersRepository = $this->entityManager->getRepository(CurrentOdeUsers::class);
 
         // Check if user has already an open session
@@ -1306,6 +1310,7 @@ class OdeService implements OdeServiceInterface
      */
     private function openElp($newOdeSessionId, $elpFileName, $odeSessionDistDirPath, $checkElpFile)
     {
+        $isImportIdevices = false;
         $destinationFilePathName = $odeSessionDistDirPath.$elpFileName;
         $elpCopied = FileUtil::copyFile($checkElpFile['elpFilePathName'], $destinationFilePathName);
 
@@ -1819,6 +1824,7 @@ class OdeService implements OdeServiceInterface
         $forceCloseOdeUserPreviousSession,
         $isImportIdevices = false,
         $odeNavStructureSync = null,
+        bool $allowParallelSessions = false,
     ) {
         $result = [];
 
@@ -1837,7 +1843,11 @@ class OdeService implements OdeServiceInterface
         }
 
         // Check if the user is in the session (throw exception)
-        $this->checkSessionCurrentUser($user, $forceCloseOdeUserPreviousSession);
+        $this->checkSessionCurrentUser(
+            $user,
+            $forceCloseOdeUserPreviousSession,
+            $allowParallelSessions
+        );
 
         // Don't create new session in component elp
         if (!$isImportIdevices) {
@@ -2096,11 +2106,12 @@ class OdeService implements OdeServiceInterface
         $elpFileName,
         $user,
         $forceCloseOdeUserPreviousSession,
+        bool $allowParallelSessions = false,
     ) {
         $result = [];
 
         // Check if the user is in the session (throw exception)
-        $this->checkSessionCurrentUser($user, $forceCloseOdeUserPreviousSession);
+        $this->checkSessionCurrentUser($user, $forceCloseOdeUserPreviousSession, $allowParallelSessions);
 
         // Determine if the file exist
         $checkElpFile = $this->checkElpFile($elpFileName);
@@ -2109,8 +2120,14 @@ class OdeService implements OdeServiceInterface
             // Generate new odeSessionId
             $newOdeSessionId = Util::generateId();
 
-            // Create dist dir
-            $odeSessionDistDirPath = $this->fileHelper->getOdeSessionDistDirForUser($odeSessionId, $user);
+            // Create dist dir for the fresh session (avoids falling back to the public dir)
+            $odeSessionDistDirPath = $this->fileHelper->getOdeSessionDistDirForUser($newOdeSessionId, $user);
+            if (!$odeSessionDistDirPath) {
+                $result['responseMessage'] = 'error: unable to create session dist directory';
+
+                return $result;
+            }
+
             $result = $this->openElp($newOdeSessionId, $elpFileName, $odeSessionDistDirPath, $checkElpFile);
 
             // Check if the elp file could be opened correctly
@@ -2150,6 +2167,7 @@ class OdeService implements OdeServiceInterface
         $clientIp,
         $forceCloseOdeUserPreviousSession,
         $odeValues,
+        bool $allowParallelSessions = false,
     ) {
         $currentOdeUsersRepository = $this->entityManager->getRepository(CurrentOdeUsers::class);
 
@@ -2171,11 +2189,13 @@ class OdeService implements OdeServiceInterface
         }
 
         // Check if user has already an open session
-        $currentSessionsForUser = $currentOdeUsersRepository->getCurrentSessionForUser(
-            $dbUser->getUserIdentifier()
-        );
-        if (!empty($currentSessionsForUser)) {
-            throw new UserAlreadyOpenSessionException();
+        if (!$allowParallelSessions) {
+            $currentSessionsForUser = $currentOdeUsersRepository->getCurrentSessionForUser(
+                $dbUser->getUserIdentifier()
+            );
+            if (!empty($currentSessionsForUser)) {
+                throw new UserAlreadyOpenSessionException();
+            }
         }
 
         // Insert into current_ode_users
