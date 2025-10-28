@@ -1,0 +1,131 @@
+<div class="modal fade" id="modalPublishToGithub" tabindex="-1" aria-labelledby="modalPublishToGithubLabel" aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" style="height:98vh; max-height:98vh;">
+    <div class="modal-content">
+      <style>
+        /* Allow dropdowns to overflow and be fully visible inside the modal */
+        #modalPublishToGithub .modal-content { overflow: visible; height: 100%; }
+        #modalPublishToGithub .modal-dialog-scrollable .modal-body { overflow: visible; min-height: 70vh; }
+        #modalPublishToGithub .dropdown-menu { z-index: 1090; width: 100%; max-height: 65vh; overflow: auto; }
+      </style>
+      <div class="modal-header">
+        <h5 class="modal-title" id="modalPublishToGithubLabel">{{ "Publish to GitHub" | trans }}</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Hide' | trans }}"></button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Small auth area -->
+        <div id="gh-step-auth" class="mb-3">
+          <div class="d-flex gap-2 align-items-center flex-wrap">
+            <a id="gh-auth-btn" class="btn btn-outline-primary btn-sm exe-online" href="{{ path('oauth_github_connect') }}?popup=1" target="_blank">
+              <span class="me-1" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" role="img" focusable="false">
+                  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+              </span>
+              {{ 'Authenticate with GitHub' | trans }}
+            </a>
+            <div id="gh-auth-status" class="small text-muted"></div>
+          </div>
+          <!-- Device flow panel (desktop mode) -->
+          <div id="gh-device" class="card mt-3 d-none">
+            <div class="card-body py-2">
+              <div class="d-flex align-items-center gap-3 flex-wrap">
+                <span class="small">{{ 'Enter this code at' | trans }} <a id="gh-verify-url" href="#" target="_blank" rel="noopener">github.com/login/device</a>:</span>
+                <code id="gh-user-code" class="fs-6">…</code>
+              </div>
+              <div id="gh-device-msg" class="small text-muted mt-1"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step: Repo + Branch -->
+        <div id="stepSelect">
+          <div class="row g-3 align-items-top-end">
+            <!-- Left: repository dropdown with filter + reload -->
+            <div class="col-md-7">
+              <label class="form-label">{{ 'Repository' | trans }}</label>
+              <div class="d-flex gap-2">
+                <!-- Dropdown with filter -->
+                <div class="dropdown dropdown-repos flex-grow-1">
+                  <button id="btnRepo" class="btn btn-outline-secondary w-100 text-start dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-display="static" data-bs-boundary="viewport" aria-expanded="false">
+                    <span id="btnRepoText">{{ 'Select repository…' | trans }}</span>
+                  </button>
+                  <div class="dropdown-menu p-0">
+                    <div class="repo-search p-2 border-bottom bg-body">
+                      <input id="repoFilter" type="search" class="form-control form-control-sm" placeholder="{{ 'Filter repositories…' | trans }}">
+                    </div>
+                    <div id="repoMenu" class="list-group list-group-flush"></div>
+                  </div>
+                </div>
+                <!-- Reload button -->
+                <button id="btnReloadRepos" class="btn btn-outline-secondary" type="button" title="{{ 'Reload repositories' | trans }}">
+                  <span class="auto-icon" aria-hidden="true">autorenew</span>
+                </button>
+              </div>
+              <div class="form-text">
+                {{ 'Need a new repository? Create it on' | trans }} <a href="https://github.com/new" target="_blank" rel="noopener">GitHub</a>.
+              </div>
+            </div>
+
+            <!-- Right: branch input with datalist -->
+            <div class="col-md-5">
+              <label for="branchInput" class="form-label">{{ 'Branch' | trans }}</label>
+              <input id="branchInput" class="form-control" list="branchList" placeholder="{{ 'Type or pick a branch…' | trans }}" autocomplete="off" disabled>
+              <datalist id="branchList"></datalist>
+              <div id="branchHint" class="form-text">{{ 'Choose an existing branch or type a new one.' | trans }}</div>
+              <div id="branchWarn" class="alert alert-warning py-2 px-3 mt-2 d-none">
+                {{ 'This branch does not exist. It will be created on publish.' | trans }}
+              </div>
+              <div id="overwriteWrap" class="form-check mt-2 d-none">
+                <input class="form-check-input" type="checkbox" id="overwriteCheckbox">
+                <label class="form-check-label" for="overwriteCheckbox">{{ 'Overwrite existing content' | trans }}</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step: progress -->
+        <div id="stepProgress" class="mt-4 d-none">
+          <h6>{{ 'Publishing…' | trans }}</h6>
+          <div class="progress">
+            <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 10%;" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+          <div id="progressMsg" class="small text-muted mt-2">{{ 'Starting…' | trans }}</div>
+        </div>
+
+        <!-- Done -->
+        <div id="publishDone" class="mt-4 d-none">
+          <h6>{{ 'Published' | trans }}</h6>
+          <p class="mb-1 d-flex gap-2 flex-wrap">
+            <a id="doneRepoUrl" href="#" target="_blank" rel="noopener" class="btn btn-dark btn-sm">
+              <span class="me-1" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" role="img" focusable="false">
+                  <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.03 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.012 8.012 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+              </span>
+              {{ 'View repository' | trans }}
+            </a>
+          </p>
+          <p id="doneText" class="text-muted mb-0"></p>
+        </div>
+      </div>
+
+      <div class="modal-footer justify-content-between">
+        <div>
+          <button id="btnCancel" type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Cancel' | trans }}</button>
+        </div>
+        <div class="d-flex gap-2">
+          <a id="btnViewSite" href="#" target="_blank" rel="noopener" class="btn btn-primary d-none">
+            <span class="me-1" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg" role="img" focusable="false">
+                <path d="M8 0a8 8 0 108 8A8.009 8.009 0 008 0zm3.93 6H10a13.09 13.09 0 00-.78-2.59A6.023 6.023 0 0111.93 6zM8 2a10.963 10.963 0 011.37 4H6.63A10.963 10.963 0 018 2zM4.78 3.41A13.09 13.09 0 004 6H2.07A6.023 6.023 0 014.78 3.41zM2.07 10H4a13.09 13.09 0 00.78 2.59A6.023 6.023 0 012.07 10zM8 14a10.963 10.963 0 01-1.37-4h2.74A10.963 10.963 0 018 14zm2.22-1.41A13.09 13.09 0 0012 10h1.93a6.023 6.023 0 01-3.71 2.59zM12 6a13.09 13.09 0 01-.78 2.59H10a13.09 13.09 0 01-.78-2.59zM6.78 8.59A13.09 13.09 0 006 10H4.07A6.023 6.023 0 007.78 8.59z"/>
+              </svg>
+            </span>
+            {{ 'View site' | trans }}
+          </a>
+          <button id="btnPublish" type="button" class="btn btn-primary" disabled>{{ 'Publish' | trans }}</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

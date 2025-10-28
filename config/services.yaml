@@ -57,8 +57,21 @@ parameters:
     # Read the LOG_DIR and CACHE_DIR env vars. If it does not exist, use the defaults.
     app.logs.dir:  '%env(default:logs_default_dir:LOG_DIR)%'
     app.cache.dir: '%env(default:cache_default_dir:CACHE_DIR)%'
-
     app.tmp_cleanup_key: '%env(string:TMP_CLEANUP_KEY)%'
+
+    # GitHub settings
+    github.api_base: '%env(default::string:GITHUB_API_BASE)%'
+    github.pages_branch: '%env(default::string:GITHUB_PAGES_BRANCH)%'
+    enable_github_publishing: '%env(bool:ENABLE_GITHUB_PUBLISHING)%'
+
+    # Netlify settings
+    netlify.api_base: '%env(default::string:NETLIFY_API_BASE)%'
+    enable_netlify_publishing: '%env(bool:ENABLE_NETLIFY_PUBLISHING)%'
+
+    # Cloudflare Pages settings
+    cfpages_api_base_default: 'https://api.cloudflare.com/client/v4'
+    cfpages.api_base: '%env(default:cfpages_api_base_default:CFPAGES_API_BASE)%'
+    enable_cfpages_publishing: '%env(bool:ENABLE_CFPAGES_PUBLISHING)%'
 
     # Allow users to import/install styles
     app.online_themes_install: '%env(bool:ONLINE_THEMES_INSTALL)%'
@@ -207,6 +220,43 @@ services:
         decorates: translator
         arguments:
             - '@.inner'
+
+    # GitHub publish services
+    App\Security\TokenEncryptor:
+        arguments:
+            $appSecret: '%env(APP_SECRET)%'
+
+    App\Service\GithubClientFactory:
+        arguments:
+            $apiBase: '%github.api_base%'
+
+    App\Service\PagesEnabler:
+        arguments:
+            $apiBase: '%github.api_base%'
+
+    App\Service\GithubPublisher:
+        arguments:
+            $defaultBranch: '%github.pages_branch%'
+
+    App\Controller\net\exelearning\Controller\Publish\GithubPublishController:
+        arguments:
+            $pagesBranch: '%github.pages_branch%'
+
+    App\Service\GithubDeviceFlow:
+        arguments:
+            $clientId: '%env(string:GITHUB_DEVICE_CLIENT_ID)%'
+
+    # Alias the interface to the concrete so autowire resolves to the service above
+    App\Service\GithubDeviceFlowInterface: '@App\Service\GithubDeviceFlow'
+
+    # Netlify deployer service
+    App\Service\NetlifyDeployer:
+        arguments:
+            $apiBase: '%netlify.api_base%'
+
+    App\Service\CloudflareDeployer:
+        arguments:
+            $apiBase: '%cfpages.api_base%'
 
 twig:
     globals:

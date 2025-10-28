@@ -8,6 +8,7 @@ export default class ApiCallManager {
         this.apiUrlParameters = `${this.apiUrlBase}${this.apiUrlBasePath}/api/parameter-management/parameters/data/list`;
         this.func = new ApiCallBaseFunctions();
         this.endpoints = {};
+        this.githubApiBase = `${app.eXeLearning.symfony.baseURL}${app.eXeLearning.symfony.basePath}`;
     }
 
     /**
@@ -380,6 +381,54 @@ export default class ApiCallManager {
         url = url.replace('{odeSessionId}', odeSessionId);
         url = url.replace('{ideviceDirName}', ideviceDirName);
         return await this.func.get(url);
+    }
+
+    /**
+     * GitHub: list repositories (requires OAuth)
+     */
+    async getGithubRepos() {
+        const url = `${this.githubApiBase}/api/publish/github/repos`;
+        return await this.func.get(url);
+    }
+
+    /**
+     * GitHub: create repository
+     */
+    async postGithubCreateRepo(params) {
+        const url = `${this.githubApiBase}/api/publish/github/repos`;
+        return await this.func.post(url, params);
+    }
+
+    /**
+     * GitHub: check repo status
+     */
+    async postGithubCheck(params) {
+        const url = `${this.githubApiBase}/api/publish/github/check`;
+        return await this.func.post(url, params);
+    }
+
+    /**
+     * GitHub: publish exported site
+     */
+    async postGithubPublish(params) {
+        const url = `${this.githubApiBase}/api/publish/github/publish`;
+        return await this.func.post(url, params);
+    }
+
+    /**
+     * GitHub device flow: start
+     */
+    async postGithubDeviceStart(params) {
+        const url = `${this.githubApiBase}/api/publish/github/device/start`;
+        return await this.func.post(url, params);
+    }
+
+    /**
+     * GitHub device flow: poll
+     */
+    async postGithubDevicePoll(params) {
+        const url = `${this.githubApiBase}/api/publish/github/device/poll`;
+        return await this.func.post(url, params);
     }
 
     /**
@@ -1135,6 +1184,166 @@ export default class ApiCallManager {
         let url = this.endpoints.api_games_session_idevices.path;
         url = url.replace('{odeSessionId}', odeSessionId);
         return await this.func.get(url);
+    }
+
+    // =========================
+    // GitHub publishing (custom)
+    // =========================
+    async getGithubStatus() {
+        const url = `${this.githubApiBase}/api/publish/github/status`;
+        return await this.func.get(url);
+    }
+
+    async getGithubRepos() {
+        const url = `${this.githubApiBase}/api/publish/github/repos`;
+        return await this.func.get(url);
+    }
+
+    async postGithubCreateRepo(data) {
+        const url = `${this.githubApiBase}/api/publish/github/repos`;
+        // send as JSON
+        return await $.ajax({
+            url,
+            method: 'POST',
+            data: JSON.stringify(data || {}),
+            contentType: 'application/json',
+            dataType: 'json',
+            timeout: eXeLearning.config.clientCallWaitingTime,
+        });
+    }
+
+    async postGithubCheck(data) {
+        const url = `${this.githubApiBase}/api/publish/github/check`;
+        return await $.ajax({
+            url,
+            method: 'POST',
+            data: JSON.stringify(data || {}),
+            contentType: 'application/json',
+            dataType: 'json',
+            timeout: eXeLearning.config.clientCallWaitingTime,
+        });
+    }
+
+    async postGithubPublish(data) {
+        const url = `${this.githubApiBase}/api/publish/github/publish`;
+        const timeout =
+            eXeLearning.config.githubPublishTimeoutMs ||
+            eXeLearning.config.clientCallWaitingTime;
+        return $.ajax({
+            url,
+            method: 'POST',
+            data: JSON.stringify(data || {}),
+            contentType: 'application/json',
+            dataType: 'json',
+            timeout,
+        });
+    }
+
+    async getGithubBranches(owner, repo) {
+        const url = `${this.githubApiBase}/api/publish/github/branches?owner=${encodeURIComponent(owner)}&repo=${encodeURIComponent(repo)}`;
+        return await this.func.get(url);
+    }
+
+    async postGithubDeviceStart(scope) {
+        const url = `${this.githubApiBase}/api/publish/github/device/start`;
+        return await this.func.post(url, {
+            scope: scope || 'read:user public_repo',
+        });
+    }
+
+    async postGithubDevicePoll(device_code) {
+        const url = `${this.githubApiBase}/api/publish/github/device/poll`;
+        return await this.func.post(url, { device_code });
+    }
+
+    // ============ Netlify (custom) ============
+    async getNetlifyStatus() {
+        const url = `${this.githubApiBase}/api/publish/netlify/status`;
+        return await this.func.get(url);
+    }
+    async postNetlifySaveToken(params) {
+        const url = `${this.githubApiBase}/api/publish/netlify/token`;
+        return await $.ajax({
+            url,
+            method: 'POST',
+            data: JSON.stringify(params || {}),
+            contentType: 'application/json',
+            dataType: 'json',
+            timeout: eXeLearning.config.clientCallWaitingTime,
+        });
+    }
+    async getNetlifySites() {
+        const url = `${this.githubApiBase}/api/publish/netlify/sites`;
+        return await this.func.get(url);
+    }
+    async postNetlifyPublish(params) {
+        const url = `${this.githubApiBase}/api/publish/netlify/publish`;
+        return await $.ajax({
+            url,
+            method: 'POST',
+            data: JSON.stringify(params || {}),
+            contentType: 'application/json',
+            dataType: 'json',
+            timeout: eXeLearning.config.clientCallWaitingTime,
+        });
+    }
+    async postNetlifyCreateSite(params) {
+        const url = `${this.githubApiBase}/api/publish/netlify/sites`;
+        return await $.ajax({
+            url,
+            method: 'POST',
+            data: JSON.stringify(params || {}),
+            contentType: 'application/json',
+            dataType: 'json',
+            timeout: eXeLearning.config.clientCallWaitingTime,
+        });
+    }
+
+    // ============ Cloudflare Pages (custom) ============
+    async getCfStatus() {
+        const url = `${this.githubApiBase}/api/publish/cf/status`;
+        return await this.func.get(url);
+    }
+    async postCfSaveToken(params) {
+        const url = `${this.githubApiBase}/api/publish/cf/token`;
+        return await $.ajax({
+            url,
+            method: 'POST',
+            data: JSON.stringify(params || {}),
+            contentType: 'application/json',
+            dataType: 'json',
+            timeout: eXeLearning.config.clientCallWaitingTime,
+        });
+    }
+    async getCfAccounts() {
+        const url = `${this.githubApiBase}/api/publish/cf/accounts`;
+        return await this.func.get(url);
+    }
+    async getCfProjects(account) {
+        const url = `${this.githubApiBase}/api/publish/cf/projects?account=${encodeURIComponent(account)}`;
+        return await this.func.get(url);
+    }
+    async postCfCreateProject(params) {
+        const url = `${this.githubApiBase}/api/publish/cf/projects`;
+        return await $.ajax({
+            url,
+            method: 'POST',
+            data: JSON.stringify(params || {}),
+            contentType: 'application/json',
+            dataType: 'json',
+            timeout: eXeLearning.config.clientCallWaitingTime,
+        });
+    }
+    async postCfPublish(params) {
+        const url = `${this.githubApiBase}/api/publish/cf/publish`;
+        return await $.ajax({
+            url,
+            method: 'POST',
+            data: JSON.stringify(params || {}),
+            contentType: 'application/json',
+            dataType: 'json',
+            timeout: eXeLearning.config.clientCallWaitingTime,
+        });
     }
 
     /**

@@ -84,6 +84,12 @@ export default class NavbarFile {
         this.exportEPUB3AsButton = this.menu.navbar.querySelector(
             '#navbar-button-exportas-epub3'
         );
+        this.publishGithubButton = this.menu.navbar.querySelector(
+            '#navbar-button-publish-github'
+        );
+        this.publishNetlifyButton = this.menu.navbar.querySelector(
+            '#navbar-button-publish-netlify'
+        );
         this.exportXmlPropertiesButton = this.menu.navbar.querySelector(
             '#navbar-button-export-xml-properties'
         );
@@ -140,6 +146,8 @@ export default class NavbarFile {
         this.setImportXmlPropertiesEvent();
         this.setImportElpEvent();
         this.setLeftPanelsTogglerEvents();
+        this.setPublishGithubEvent();
+        this.setPublishNetlifyEvent();
     }
 
     /**************************************************************************************
@@ -584,6 +592,18 @@ export default class NavbarFile {
     }
 
     /**
+     * Publish to GitHub
+     * File -> Export/Download as -> Publish to GitHub
+     */
+    setPublishGithubEvent() {
+        if (!this.publishGithubButton) return;
+        this.publishGithubButton.addEventListener('click', () => {
+            if (eXeLearning.app.project.checkOpenIdevice()) return;
+            eXeLearning.app.modals.publishtogithub.showFromMenu();
+        });
+    }
+
+    /**
      * Import an .elpx file and append it to the root node.
      */
     setImportElpEvent() {
@@ -678,6 +698,17 @@ export default class NavbarFile {
      * Hide/Show the left panels (left column)
      *
      */
+
+    /**
+     * Publish to Netlify
+     */
+    setPublishNetlifyEvent() {
+        if (!this.publishNetlifyButton) return;
+        this.publishNetlifyButton.addEventListener('click', () => {
+            if (eXeLearning.app.project.checkOpenIdevice()) return;
+            eXeLearning.app.modals.publishtonetlify.showFromMenu();
+        });
+    }
     setLeftPanelsTogglerEvents() {
         // See eXeLearning.app.common.initTooltips
         $(this.leftPanelsTogglerButton)
@@ -1405,7 +1436,6 @@ export default class NavbarFile {
     }
 
     /**
-<<<<<<< HEAD
      * Export Website to folder (unzipped) — offline Electron only
      */
     async exportHTML5FolderAsEvent() {
@@ -1483,8 +1513,6 @@ export default class NavbarFile {
     }
 
     /**
-=======
->>>>>>> c0ba7aea408904076081df962baf800d79424a91
      * Export the ode as HTML5 and download it
      *
      */

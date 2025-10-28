@@ -16,6 +16,9 @@ import ModalAbout from './modals/pages/modalAbout.js';
 import ModalProperties from './modals/pages/modalProperties.js';
 import ModalOpenUserOdeFiles from './modals/pages/modalOpenUserOdeFiles.js';
 import ModalSessionLogout from './modals/pages/modalSessionLogout.js';
+import ModalPublishToGithub from './modals/pages/modalPublishToGithub.js';
+import ModalPublishToNetlify from './modals/pages/modalPublishToNetlify.js';
+import ModalPublishToCloudflare from './modals/pages/modalPublishToCloudflare.js';
 
 export default class ModalsManagement {
     constructor(app) {
@@ -38,6 +41,9 @@ export default class ModalsManagement {
         this.properties = null;
         this.openuserodefiles = null;
         this.sessionlogout = null;
+        this.publishtogithub = null;
+        this.publishtonetlify = null;
+        this.publishtocf = null;
     }
 
     /**
@@ -62,6 +68,12 @@ export default class ModalsManagement {
         this.properties = new ModalProperties(this);
         this.openuserodefiles = new ModalOpenUserOdeFiles(this);
         this.sessionlogout = new ModalSessionLogout(this);
+        this.publishtogithub = new ModalPublishToGithub(this);
+        this.publishtogithub.init();
+        this.publishtonetlify = new ModalPublishToNetlify(this);
+        this.publishtonetlify.init();
+        this.publishtocf = new ModalPublishToCloudflare(this);
+        this.publishtocf.init();
     }
 
     /**
@@ -86,6 +98,9 @@ export default class ModalsManagement {
         this.properties.behaviour();
         this.openuserodefiles.behaviour();
         this.sessionlogout.behaviour();
+        this.publishtogithub.behaviour();
+        this.publishtonetlify.behaviour();
+        this.publishtocf.behaviour();
     }
 
     /**
@@ -113,6 +128,9 @@ export default class ModalsManagement {
             this.properties,
             this.openuserodefiles,
             this.sessionlogout,
+            this.publishtogithub,
+            this.publishtonetlify,
+            this.publishtocf,
         ];
     }
 
