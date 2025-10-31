@@ -459,6 +459,24 @@ export-epub3:
 export-ims:
 	@$(MAKE) export-elpx FORMAT=ims INPUT="$(INPUT)" OUTPUT="$(OUTPUT)" DEBUG="$(DEBUG)" BASE_URL="$(BASE_URL)"
 
+export-elp-h5p:
+ifndef INPUT
+	$(error INPUT is required. Use INPUT=/absolute/path/to/file.elp)
+endif
+ifndef OUTPUT
+	$(error OUTPUT is required. Use OUTPUT=/absolute/path/to/output.h5p)
+endif
+	$(eval EXPANDED_INPUT := $(call EXPAND_PATH,$(INPUT)))
+	@if [ ! -f "$(EXPANDED_INPUT)" ]; then \
+	   echo "❌ INPUT file does not exist: $(EXPANDED_INPUT)"; \
+	   exit 1; \
+	fi
+	@mkdir -p $(dir $(OUTPUT))
+	$(eval TMP_DIR := $(OUTPUT).tmpdir)
+	@$(MAKE) export-elpx FORMAT=h5p INPUT="$(EXPANDED_INPUT)" OUTPUT="$(TMP_DIR)" DEBUG="$(DEBUG)" BASE_URL="$(BASE_URL)"
+	@mv "$(TMP_DIR)"/*.h5p "$(OUTPUT)"
+	@rm -rf "$(TMP_DIR)"
+
 install-composer-dependencies:
 	@echo "Install composer dependencies (no dev)"
 	@composer install --no-dev --classmap-authoritative --optimize-autoloader --no-interaction --no-progress
@@ -675,15 +693,16 @@ help:
 	@echo ""
 	@echo "ELPX Processing:"
 	@echo ""
-	@echo "  convert-elp            - Convert eXeLearning v2.x (elp) file to v3.0 (elpx) format"
-	@echo "  export-elpx            - Export .elp file to any supported format (requires FORMAT, INPUT, OUTPUT)"
-	@echo "  export-html5           - Export .elp to HTML5 format (alias for export-elpx FORMAT=html5)"
-	@echo "  export-html5-sp        - Export .elp to single-page HTML5 format (alias for FORMAT=html5-sp)"
-	@echo "  export-scorm12         - Export .elp to SCORM 1.2 format (alias for FORMAT=scorm12)"
-	@echo "  export-scorm2004       - Export .elp to SCORM 2004 format (alias for FORMAT=scorm2004)"
-	@echo "  export-ims             - Export .elp to IMS format (alias for FORMAT=ims)"
-	@echo "  export-epub3           - Export .elp to EPUB 3 format (alias for FORMAT=epub3)"
-	@echo "  export-elpx            - Re-export .elp file (alias for FORMAT=elpx)"
+	@echo "  convert-elp           - Convert eXeLearning v2.x (elp) file to v3.0 (elpx) format"
+	@echo "  export-elpx           - Export .elp file to any supported format (requires FORMAT, INPUT, OUTPUT)"
+	@echo "  export-html5          - Export .elp to HTML5 format (alias for export-elpx FORMAT=html5)"
+	@echo "  export-html5-sp       - Export .elp to single-page HTML5 format (alias for FORMAT=html5-sp)"
+	@echo "  export-scorm12        - Export .elp to SCORM 1.2 format (alias for FORMAT=scorm12)"
+	@echo "  export-scorm2004      - Export .elp to SCORM 2004 format (alias for FORMAT=scorm2004)"
+	@echo "  export-ims            - Export .elp to IMS format (alias for FORMAT=ims)"
+	@echo "  export-epub3          - Export .elp to EPUB 3 format (alias for FORMAT=epub3)"
+	@echo "  export-elp-h5p        - Export .elp to H5P (experimental) format (alias for FORMAT=h5p)"  
+	@echo "  export-elpx           - Re-export .elp file (alias for FORMAT=elpx)"
 	@echo ""
 	@echo "Data:"
 	@echo ""
